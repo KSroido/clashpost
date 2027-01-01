@@ -97,6 +97,8 @@ function startSearching() {
     let url;
     if (searchProvider === "Google") {
         url = "https://www.google.com/search?q=" + searchTextEncoded;
+    } else if (searchProvider === "Kagi") {
+        url = "https://kagi.com/search?q=" + searchTextEncoded;
     } else if (searchProvider === "DuckDuckGo") {
         url = "https://duckduckgo.com/?q=" + searchTextEncoded;
     } else if (searchProvider === "Yandex") {
