@@ -80,10 +80,12 @@ function saveSettings() {
     if (searchProviderValue === "1") {
         setCookie("cp-search-provider", "Google", "10", "years");
     } else if (searchProviderValue === "2") {
-        setCookie("cp-search-provider", "DuckDuckGo", "10", "years");
+        setCookie("cp-search-provider", "Kagi", "10", "years");
     } else if (searchProviderValue === "3") {
-        setCookie("cp-search-provider", "Yandex", "10", "years");
+        setCookie("cp-search-provider", "DuckDuckGo", "10", "years");
     } else if (searchProviderValue === "4") {
+        setCookie("cp-search-provider", "Yandex", "10", "years");
+    } else if (searchProviderValue === "5") {
         setCookie("cp-search-provider", "Yahoo", "10", "years");
     } else {
         deleteCookie("cp-search-provider");
@@ -148,12 +150,14 @@ let searchProviderActiveValue = 0;
 if (searchProvider) {
     if (searchProvider === "Google") {
         searchProviderActiveValue = 1;
-    } else if (searchProvider === "DuckDuckGo") {
+    } else if (searchProvider === "Kagi") {
         searchProviderActiveValue = 2;
-    } else if (searchProvider === "Yandex") {
+    } else if (searchProvider === "DuckDuckGo") {
         searchProviderActiveValue = 3;
-    } else if (searchProvider === "Yahoo") {
+    } else if (searchProvider === "Yandex") {
         searchProviderActiveValue = 4;
+    } else if (searchProvider === "Yahoo") {
+        searchProviderActiveValue = 5;
     }
 }
 </script>
@@ -204,9 +208,10 @@ if (searchProvider) {
     description="由于中国大陆的搜索引擎极少收录境外网站，即使提供了百度、搜狗这些选项也不能用，因此这里就不提供了。">
     <Option text="必应（默认）" value="0" />
     <Option text="谷歌" value="1" />
-    <Option text="DuckDuckGo" value="2" />
-    <Option text="Yandex" value="3" />
-    <Option text="雅虎" value="4" />
+    <Option text="Kagi（推荐）" value="2" />
+    <Option text="DuckDuckGo" value="3" />
+    <Option text="Yandex" value="4" />
+    <Option text="雅虎" value="5" />
 </SelectContainer>
 
 <hr class="cp-light-row-division" />
