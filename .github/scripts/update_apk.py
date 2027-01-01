@@ -58,7 +58,9 @@ META_KEY = PREFIX + "latest.json"
 APK_EXT_RE = re.compile(r"\.(apk|apkm|xapk)$", re.I)
 APK_CONTENT_TYPE = "application/vnd.android.package-archive"
 
-ACCOUNT_ID = os.environ.get("CLOUDFLARE_ACCOUNT_ID") or "38664fd33642526326448aca6fc91ce9"
+ACCOUNT_ID = os.environ.get("CLOUDFLARE_ACCOUNT_ID", "").strip()
+if not ACCOUNT_ID:
+    raise SystemExit("缺少环境变量 CLOUDFLARE_ACCOUNT_ID（在仓库 variable 或本地环境里配置）")
 FORCE = os.environ.get("FORCE", "").strip().lower() in ("1", "true", "yes")
 
 s3 = boto3.client(

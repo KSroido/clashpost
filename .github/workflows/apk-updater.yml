@@ -46,7 +46,7 @@ jobs:
         env:
           R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
           R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
-          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID || '38664fd33642526326448aca6fc91ce9' }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
           FORCE: ${{ inputs.force }}
         run: python3 .github/scripts/update_apk.py check
 
@@ -78,7 +78,7 @@ jobs:
           # R2 的 S3 兼容接口凭据（Access Key ID / Secret Access Key），只对 clashpost-static 有 Object Read & Write
           R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
           R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
-          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID || '38664fd33642526326448aca6fc91ce9' }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
           FORCE: ${{ inputs.force }}
         run: python3 .github/scripts/update_apk.py update
 
