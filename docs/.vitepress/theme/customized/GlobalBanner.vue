@@ -1,7 +1,6 @@
 <script setup>
 import { computed } from "vue";
 import Callout from "@/components/Callout.vue";
-import { REPO_URL } from "@cfg/mirror.config.mts";
 
 const props = defineProps({
     link: {
@@ -19,10 +18,7 @@ const isApkDownloading = computed(() => props.link === "/apk");
         <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh-hans" target="_blank" rel="noopener noreferrer">
             CC BY-NC-SA 4.0
         </a>
-        协议授权（非商业性使用、相同方式共享），站点源码仓库为
-        <a :href="REPO_URL" target="_blank" rel="noopener noreferrer">
-            {{ REPO_URL }}
-        </a>。为防走失，请加入浏览器书签。
+        协议授权（非商业性使用、相同方式共享）。为防走失，请收藏至浏览器书签。
     </Callout>
 </template>
 
