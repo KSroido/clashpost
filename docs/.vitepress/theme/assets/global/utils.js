@@ -10,16 +10,18 @@ export function isNumber(num) {
 
 /**
  * 获取 Cookie 的域名
- * @returns Cookie 的域名
+ * 通过当前访问域名推导，不用写死任何站点域名（部署到任意镜像域名都能正常工作）
+ * @returns Cookie 的域名，返回空串表示使用 host-only cookie
  */
 function getDomain() {
-    let domain;
-    if (window.location.origin.indexOf("localhost") >= 0) {
-        domain = "localhost";
-    } else {
-        domain = ".clashpost.com";
+    const host = window.location.hostname;
+    // 本地开发 / IP / 单段主机名时不设置 domain，否则浏览器会直接丢弃 cookie
+    if (!host || host === "localhost" || /^[0-9.]+$/.test(host) || host.indexOf(".") < 0 || host.indexOf(":") >= 0) {
+        return "";
     }
-    return domain;
+    const labels = host.split(".");
+    // 形如 a.b.c 的域名取 .b.c，形如 b.c 的取 .b.c
+    return "." + labels.slice(-2).join(".");
 }
 
 /**
@@ -54,7 +56,7 @@ export function setCookie(name, value, expire, timeUnit) {
     const maxAge = multiple * expire;
     const domain = getDomain();
     document.cookie = name + "=" + encodeURIComponent(value) + ";max-age=" + maxAge +
-        ";path=/;domain=" + domain + ";SameSite=Lax";
+        ";path=/" + (domain ? ";domain=" + domain : "") + ";SameSite=Lax";
 }
 
 export function getCookie(name) {
@@ -75,7 +77,7 @@ export function getCookie(name) {
 
 export function deleteCookie(name, path = "/") {
     const domain = getDomain();
-    document.cookie = name + "=;expires=" + new Date().toUTCString() + ";path=" + path + ";domain=" + domain;
+    document.cookie = name + "=;expires=" + new Date().toUTCString() + ";path=" + path + (domain ? ";domain=" + domain : "");
 }
 
 /**
