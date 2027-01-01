@@ -1,11 +1,7 @@
 # 部落驿站
 
-一个曾经用于整理《部落冲突》资料、机制说明和相关工具的网站，网址：https://clashpost.com
+> 本站fork自 [“部落驿站” ](https://github.com/lemonicy/clashpost), 本站访问地址为 [https://coc.ksroido.art](https://coc.ksroido.art)
 
-> **项目状态：已停止维护**
->
-> 除网站上的安装包下载版块外，本站主体内容和本仓库内容均已停止更新。
-> 本仓库目前主要作为历史数据归档，供需要者下载、备份、参考或二次整理使用。
 
 ## 项目说明
 
