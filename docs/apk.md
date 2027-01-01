@@ -8,20 +8,43 @@ robots: index, nofollow
 ---
 
 <script setup>
+import { ref, onMounted } from "vue";
 import { showDialog } from "@/components/dialog/Dialog.vue";
 import { generateToast } from "@/components/dialog/Toast.vue";
 import Download from "@/components/icon/link/Download.vue";
 import { ASSET_HOST } from "@cfg/mirror.config.mts";
 
 const disableDownloading = false;
-const apkVersion = "19.32.21";
-const apkUploadDate = "2026-12-16";
-const apkFileSize = "1.00 GB";
-const apkFileName = "Clash_of_Clans_v19.32.21_535tD77Jx9Lp8uZz.apk";
+const apkVersion = ref("19.32.21");
+const apkUploadDate = ref("2026-12-16");
+const apkFileSize = ref("1.00 GB");
+const apkFileName = ref("Clash_of_Clans_v19.32.21_535tD77Jx9Lp8uZz.apk");
 const systemRequirement = "Android 7.0+";
 
+// 以上是兜底默认值；页面加载后会读 R2 上的 download/latest.json（由 clashpost-apk-updater Worker 每次版本更新时写入）
+function formatFileSize(bytes) {
+    if (!bytes) return null;
+    if (bytes >= 1024 * 1024 * 1024) return (bytes / 1024 / 1024 / 1024).toFixed(2) + " GB";
+    return (bytes / 1024 / 1024).toFixed(1) + " MB";
+}
+
+onMounted(async () => {
+    try {
+        const resp = await fetch(ASSET_HOST + "/download/latest.json", { cache: "no-cache" });
+        if (!resp.ok) return;
+        const meta = await resp.json();
+        if (meta.version) apkVersion.value = meta.version;
+        if (meta.uploadDate) apkUploadDate.value = meta.uploadDate;
+        if (meta.fileName) apkFileName.value = meta.fileName;
+        const sizeText = formatFileSize(meta.size);
+        if (sizeText) apkFileSize.value = sizeText;
+    } catch (e) {
+        // 拉不到元数据时保持页面默认值
+    }
+});
+
 function downloadCocApk() {
-    window.location.href = ASSET_HOST + "/download/" + encodeURI(apkFileName);
+    window.location.href = ASSET_HOST + "/download/" + encodeURI(apkFileName.value);
     generateToast("不出意外的话，安装包已开始下载，如果没反应，请重新点击按钮。", {
         position: "top",
         showDuration: 7500

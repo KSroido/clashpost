@@ -22,7 +22,7 @@ hasUpdateTime: false
 <Panel title="网站的项目数据在哪里下载？">
     <p>本站及 GitHub 仓库中的内容均已不再更新，后续不再保证数据的时效性。</p>
     <p>如果你需要获取本站已有数据，可以前往
-        <a href="https://github.com/lemonicy/clashpost" target="_blank" rel="nofollow noreferrer">
+        <a href="@repo" target="_blank" rel="nofollow noreferrer">
             GitHub 仓库
         </a>
         下载完整项目数据，作为备份、参考或二次整理使用。
@@ -62,7 +62,7 @@ hasUpdateTime: false
 如果你需要反馈内容，可使用 Github 的 Issues 功能，使用步骤如下：
 
 - 打开 [Github 首页](https://github.com)。如果你没有 Github 账号，点击右上角的 Sign Up 注册；如果已有账号，点击 Sign In 登录；
-- 进入项目的 [GitHub 仓库](https://github.com/lemonicy/clashpost)；
+- 进入项目的 [GitHub 仓库](@repo)；
 - 点击页面上方的 Issues；
 - 点击 New issue；
 - 简单说明你遇到的问题，最好附上相关页面链接；

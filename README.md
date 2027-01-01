@@ -24,7 +24,7 @@
 你可以通过 GitHub 页面下载 ZIP 文件，也可以使用以下命令克隆仓库：
 
 ```bash
-git clone https://github.com/lemonicy/clashpost.git
+git clone https://github.com/KSroido/clashpost.git
 ```
 
 
