@@ -13,6 +13,27 @@ import Close from "@/components/icon/general/Close.vue";
 const notificationCountIconRef = ref(0);
 const searchProviderRef = ref();
 
+// 主题切换按钮（位于站点名右侧）：在浅色 / 深色主题间切换，并把选择写入 cookie
+const isDarkTheme = ref(false);
+
+function applyUserTheme(theme) {
+    const bodyClassList = document.body.classList;
+    if (theme === "dark") {
+        bodyClassList.add("cp-theme-dark");
+        bodyClassList.remove("cp-theme-light");
+    } else {
+        bodyClassList.add("cp-theme-light");
+        bodyClassList.remove("cp-theme-dark");
+    }
+    isDarkTheme.value = theme === "dark";
+}
+
+function toggleTheme() {
+    const nextTheme = isDarkTheme.value ? "light" : "dark";
+    applyUserTheme(nextTheme);
+    setCookie("cp-preferred-theme", nextTheme, "10", "years");
+}
+
 const hasNotification = notificationInfo.hasNotification;
 const notificationCount = notificationInfo.notificationCount;
 const currentNotificationId = notificationInfo.currentNotificationId;
@@ -176,6 +197,9 @@ function tocBtnEvent() {
 onMounted(() => {
     if (!inBrowser) return;
 
+    // 同步当前生效的主题（可能来自 cookie 或跟随系统），用于主题切换按钮的图标
+    isDarkTheme.value = document.body.classList.contains("cp-theme-dark");
+
     // 确定是否需要显示通知角标。
     // 只有当通知存在时才运行这段代码，没有通知当然不显示角标。
     if (hasNotification) {
@@ -227,6 +251,15 @@ onBeforeUnmount(() => {
                     </svg>
                 </button>
                 <div id="cp-site-name">部落冲突 中文wiki</div>
+                <button id="cp-theme-btn" class="cp-nav-icon" aria-label="切换深浅色主题" title="切换深浅色主题" @click="toggleTheme">
+                    <svg v-if="!isDarkTheme" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" width="24" height="24" stroke-width="1.5" stroke="currentColor" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
+                    </svg>
+                    <svg v-else xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" width="24" height="24" stroke-width="1.5" stroke="currentColor" aria-hidden="true">
+                        <circle cx="12" cy="12" r="4" />
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+                    </svg>
+                </button>
             </div>
             <div id="cp-head-right">
                 <a id="cp-github-btn" class="cp-nav-icon" href="https://github.com/KSroido/clashpost" target="_blank"
