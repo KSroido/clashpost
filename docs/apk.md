@@ -16,9 +16,9 @@ import { ASSET_HOST } from "@cfg/mirror.config.mts";
 
 const disableDownloading = false;
 const apkVersion = ref("19.32.21");
-const apkUploadDate = ref("2026-12-16");
+const apkUploadDate = ref("2027-01-01");
 const apkFileSize = ref("1.00 GB");
-const apkFileName = ref("Clash_of_Clans_v19.32.21_535tD77Jx9Lp8uZz.apk");
+const apkFileName = ref("Clash_of_Clans_v19.32.21_apkpure.com.apk");
 const systemRequirement = "Android 7.0+";
 
 // 以上是兜底默认值；页面加载后会读 R2 上的 download/latest.json（由 clashpost-apk-updater Worker 每次版本更新时写入）
