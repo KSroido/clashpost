@@ -49,7 +49,7 @@ npm run docs:dev
 
 欢迎任何贡献者, 有问题请反馈到ISSUE
 
-如有紧急的严重问题(包括但不限于版权侵权, 涉恐, 信息安全等)请反馈至 email: ksroido#linux.com
+如有紧急的严重问题(包括但不限于DMCA, 涉恐, 信息安全等)请反馈至 email: ksroido#linux.com
 
 ## TODO
 - [ ] 阿里云边缘代理
