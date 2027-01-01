@@ -49,6 +49,14 @@ npm run docs:dev
 
 如有紧急的严重问题(包括但不限于版权侵权, 涉恐, 信息安全等)请反馈至 email: ksroido#linux.com
 
+## TODO
+[] 阿里云边缘代理
+[] gh actions自动拉去安装包
+[] https://gh-proxy.com 作为下载源之一
+[] 全站海外存储+合规国内反代迁移
+[] 寻找允许全程API操作的国内网盘, 备选:
+  - 坚果云
+
 ## 商业合作
 
 如有商业合作意向, 请联系email: ksxmyqj#gmail.com 或 发ISSUE
