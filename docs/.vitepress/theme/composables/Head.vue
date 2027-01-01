@@ -226,7 +226,7 @@ onBeforeUnmount(() => {
                         <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5" />
                     </svg>
                 </button>
-                <div id="cp-site-name">部落驿站</div>
+                <div id="cp-site-name">部落冲突 中文wiki</div>
             </div>
             <div id="cp-head-right">
                 <a id="cp-github-btn" class="cp-nav-icon" href="https://github.com/KSroido/clashpost" target="_blank"
