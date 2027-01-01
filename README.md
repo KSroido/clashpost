@@ -1,6 +1,6 @@
 # 部落驿站
 
-> 本站fork自 [“部落驿站” ](https://github.com/lemonicy/clashpost), 本站访问地址为 [https://coc.ksroido.art](https://coc.ksroido.art)
+> 本站2027.1.1 fork自 [“部落驿站” ](https://github.com/lemonicy/clashpost), 本站访问地址为 [https://coc.ksroido.art](https://coc.ksroido.art) 本站维护方并非"部落冲突"游戏官方
 
 
 ## 项目说明
@@ -48,6 +48,14 @@ npm run docs:dev
 欢迎任何贡献者, 有问题请反馈到ISSUE
 
 如有紧急的严重问题(包括但不限于版权侵权, 涉恐, 信息安全等)请反馈至 email: ksroido#linux.com
+
+## TODO
+- [ ] 阿里云边缘代理
+- [ ] gh actions自动拉去安装包
+- [ ] https://gh-proxy.com 作为下载源之一
+- [ ] 全站海外存储+合规国内反代迁移 以节省带宽费用
+- [ ] 寻找允许全程API操作的不限速的国内网盘, 以便自动化apk网盘分享 备选:
+  - 坚果云
 
 ## 商业合作
 
