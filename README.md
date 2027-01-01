@@ -53,7 +53,7 @@ npm run docs:dev
 
 ## TODO
 - [ ] 阿里云边缘代理
-- [ ] gh actions自动拉去安装包
+- [X] gh actions自动更新安装包
 - [ ] https://gh-proxy.com 作为下载源之一
 - [ ] 全站海外存储+合规国内反代迁移 以节省带宽费用
 - [ ] 寻找允许全程API操作的不限速的国内网盘, 以便自动化apk网盘分享 备选:
