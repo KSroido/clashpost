@@ -1,6 +1,6 @@
 # 部落驿站
 
-> 本站fork自 [“部落驿站” ](https://github.com/lemonicy/clashpost), 本站访问地址为 [https://coc.ksroido.art](https://coc.ksroido.art)
+> 本站2027.1.1 fork自 [“部落驿站” ](https://github.com/lemonicy/clashpost), 本站访问地址为 [https://coc.ksroido.art](https://coc.ksroido.art) 本站维护方并非"部落冲突"游戏官方
 
 
 ## 项目说明
