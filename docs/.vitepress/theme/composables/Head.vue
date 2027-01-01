@@ -252,7 +252,10 @@ onBeforeUnmount(() => {
                         <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5" />
                     </svg>
                 </button>
-                <div id="cp-site-name">部落冲突 中文wiki</div>
+                <div id="cp-site-name">
+                    <span class="cp-site-name-full">部落冲突 中文wiki</span>
+                    <span class="cp-site-name-short">部落wiki</span>
+                </div>
                 <button id="cp-theme-btn" class="cp-nav-icon" aria-label="切换深浅色主题" title="切换深浅色主题" @click="toggleTheme">
                     <svg v-if="!isDarkTheme" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" width="24" height="24" stroke-width="1.5" stroke="currentColor" aria-hidden="true">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
@@ -365,14 +368,21 @@ body.cp-theme-dark.cp-dialog-show #cp-nav-container {
 }
 
 #cp-site-name {
-    font-size: 1.125rem;
+    font-size: 1rem;
     font-weight: 700;
-    line-height: 1.5rem;
+    line-height: 1.375rem;
+    white-space: nowrap;
+}
+
+#cp-site-name .cp-site-name-short {
+    display: none;
 }
 
 .cp-nav-icon {
     width: 3rem;
     height: 3rem;
+    min-height: 0;
+    flex-shrink: 0;
     margin: 0;
     padding: 0;
     border: 0;
@@ -427,6 +437,10 @@ body.cp-theme-dark.cp-dialog-show #cp-nav-container {
 
 #cp-site-name {
     margin-left: 0;
+}
+
+#cp-theme-btn {
+    margin-left: 0.25rem;
 }
 
 @media (min-width: $cp-col-tablat) {
@@ -569,5 +583,40 @@ body.cp-theme-dark.cp-dialog-show #cp-nav-container {
 
 #cp-search-input-tip {
     margin-top: 1.25rem;
+}
+
+/* 小屏（手机）：标题换成短名，图标与字号缩小，保证页头一行放得下 */
+@media (max-width: 767.98px) {
+    #cp-site-name .cp-site-name-full {
+        display: none;
+    }
+
+    #cp-site-name .cp-site-name-short {
+        display: inline;
+    }
+
+    #cp-site-name {
+        font-size: 0.875rem;
+        line-height: 1.25rem;
+    }
+
+    .cp-nav-icon {
+        width: 2.25rem;
+        height: 2.25rem;
+    }
+
+    .cp-nav-icon svg {
+        width: 1.125rem;
+        height: 1.125rem;
+    }
+
+    #cp-site-menu-btn,
+    #cp-toc-btn {
+        width: 2.25rem;
+    }
+
+    #cp-theme-btn {
+        margin-left: 0.125rem;
+    }
 }
 </style>
