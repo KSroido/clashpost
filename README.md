@@ -49,7 +49,10 @@ npm run docs:dev
 
 欢迎任何贡献者, 有问题请反馈到ISSUE
 
-如有紧急的严重问题(包括但不限于版权侵权, 涉恐, 信息安全等)请反馈至 email: ksroido#linux.com
+如遇紧急或严重问题（包括但不限于版权投诉 DMCA、涉恐内容及信息安全漏洞等），请发送邮件至：ksroido#linux.com。而无需发送ISSUE
+
+In case of urgent and serious issues (including but not limited to DMCA, terrorism-related content or information security, etc.), please report to email: ksroido#linux.com without post any issue
+
 
 ## TODO
 - [ ] 阿里云边缘代理
