@@ -216,8 +216,10 @@ onBeforeUnmount(() => {
                     </svg>
                 </button>
                 <div id="cp-site-name">
-                    <span class="cp-site-name-full">部落冲突 中文wiki</span>
-                    <span class="cp-site-name-short">部落wiki</span>
+                    <a id="cp-site-name-link" href="/" title="返回首页">
+                        <span class="cp-site-name-full">部落冲突 中文wiki</span>
+                        <span class="cp-site-name-short">部落wiki</span>
+                    </a>
                 </div>
             </div>
             <div id="cp-head-right">
@@ -323,6 +325,19 @@ body.cp-theme-dark.cp-dialog-show #cp-nav-container {
     font-weight: 700;
     line-height: 1.375rem;
     white-space: nowrap;
+}
+
+/* 站名可点击回首页，但样式保持和普通文字一致（不显示蓝色/下划线） */
+#cp-site-name a {
+    color: inherit;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+#cp-site-name a:hover,
+#cp-site-name a:focus {
+    color: inherit;
+    text-decoration: none;
 }
 
 #cp-site-name .cp-site-name-short {
