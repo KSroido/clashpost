@@ -1,7 +1,6 @@
 <script setup>
 import { onMounted, onBeforeUnmount, ref } from "vue";
 import { inBrowser } from "vitepress";
-import { notificationInfo } from "#/global-variables.js";
 import { getCookie, setCookie } from "@/assets/global/utils.js";
 import { showSidebarLeft, hideSidebarLeft } from "@/composables/sidebar/SidebarLeft.vue";
 import { showSidebarRight, hideSidebarRight } from "@/composables/sidebar/SidebarRight.vue";
@@ -10,7 +9,6 @@ import Overlay, { showOverlay, hideOverlay } from "@/components/dialog/Overlay.v
 import { generateToast } from "@/components/dialog/Toast.vue";
 import Close from "@/components/icon/general/Close.vue";
 
-const notificationCountIconRef = ref(0);
 const searchProviderRef = ref();
 
 // 主题切换按钮（位于站点名右侧）：在浅色 / 深色主题间切换，并把选择写入 cookie
@@ -32,26 +30,6 @@ function toggleTheme() {
     const nextTheme = isDarkTheme.value ? "light" : "dark";
     applyUserTheme(nextTheme);
     setCookie("cp-preferred-theme", nextTheme, "10", "years");
-}
-
-const hasNotification = notificationInfo.hasNotification;
-const notificationCount = notificationInfo.notificationCount;
-const currentNotificationId = notificationInfo.currentNotificationId;
-const notificationTitle = notificationInfo.notificationTitle || "通知";
-const notificationHTML = notificationInfo.notificationHTML;
-
-// 显示通知弹窗
-function showNotificationDialog() {
-    // 点击通知按钮后隐藏菜单和目录
-    hideAllDialogsOnly();
-
-    // 打开通知弹窗
-    showDialog("cp-notification-dialog");
-
-    // 删除通知数量的角标
-    const notificationCountIcon = notificationCountIconRef.value
-    notificationCountIcon.style.display = "";
-    setCookie("cp-notification-id", currentNotificationId, "1", "years");
 }
 
 // 点击左上角菜单按钮后运行的代码
@@ -202,21 +180,6 @@ onMounted(() => {
     // 同步当前生效的主题（可能来自 cookie 或跟随系统），用于主题切换按钮的图标
     isDarkTheme.value = document.body.classList.contains("cp-theme-dark");
 
-    // 确定是否需要显示通知角标。
-    // 只有当通知存在时才运行这段代码，没有通知当然不显示角标。
-    if (hasNotification) {
-        // 加个延迟，防止 Hydration Mismatch
-        setTimeout(() => {
-            const notificationCountIcon = notificationCountIconRef.value
-            const cookieIdString = getCookie("cp-notification-id");
-            const cookieId = cookieIdString ? parseFloat(cookieIdString) : 0;
-            // 如果当前的通知 ID 大于 cookie 中存储的 ID，则展示新通知并把新 ID 存入 cookie
-            if (cookieId < currentNotificationId) {
-                notificationCountIcon.style.display = "block";
-            }
-        }, 300);
-    }
-
     // 搜索相关的快捷键绑定
     window.addEventListener("keydown", searchshortcutClickEvent);
 
@@ -256,6 +219,8 @@ onBeforeUnmount(() => {
                     <span class="cp-site-name-full">部落冲突 中文wiki</span>
                     <span class="cp-site-name-short">部落wiki</span>
                 </div>
+            </div>
+            <div id="cp-head-right">
                 <button id="cp-theme-btn" class="cp-nav-icon" aria-label="切换深浅色主题" title="切换深浅色主题" @click="toggleTheme">
                     <svg v-if="!isDarkTheme" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" width="24" height="24" stroke-width="1.5" stroke="currentColor" aria-hidden="true">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
@@ -265,8 +230,6 @@ onBeforeUnmount(() => {
                         <path stroke-linecap="round" stroke-linejoin="round" d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
                     </svg>
                 </button>
-            </div>
-            <div id="cp-head-right">
                 <a id="cp-github-btn" class="cp-nav-icon" href="https://github.com/KSroido/clashpost" target="_blank"
                     rel="noopener noreferrer" aria-label="GitHub 仓库">
                     <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" width="24" height="24" stroke-width="1.5" stroke="currentColor">
@@ -274,12 +237,6 @@ onBeforeUnmount(() => {
                         <path stroke-linecap="round" stroke-linejoin="round" d="M9 18c-4.51 2-5-2-7-2" />
                     </svg>
                 </a>
-                <button id="cp-notification-btn" class="cp-nav-icon" aria-label="通知" @click="showNotificationDialog">
-                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" width="24" height="24" stroke-width="1.5" stroke="currentColor">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M14.857 17.082a23.848 23.848 0 005.454-1.31A8.967 8.967 0 0118 9.75v-.7V9A6 6 0 006 9v.75a8.967 8.967 0 01-2.312 6.022c1.733.64 3.56 1.085 5.455 1.31m5.714 0a24.255 24.255 0 01-5.714 0m5.714 0a3 3 0 11-5.714 0" />
-                    </svg>
-                    <div id="cp-notification-new" ref="notificationCountIconRef">{{ notificationCount }}</div>
-                </button>
                 <button id="cp-search-btn" class="cp-nav-icon" aria-label="搜索" @click="showSearchDialogEvent">
                     <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" width="24" height="24" stroke-width="1.5" stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607Z" />
@@ -293,12 +250,6 @@ onBeforeUnmount(() => {
             </div>
         </nav>
     </div>
-    <Dialog dialogId="cp-notification-dialog" :title="notificationTitle" :hasSecondaryBtn="false" :hasPrimaryBtn="true" primaryText="我知道了" v-if="hasNotification">
-        <div v-html="notificationHTML"></div>
-    </Dialog>
-    <Dialog dialogId="cp-notification-dialog" title="通知" :hasSecondaryBtn="false" :hasPrimaryBtn="true" primaryText="我知道了" v-else>
-        <div >暂无通知</div>
-    </Dialog>
     <Dialog dialogId="cp-search-dialog" title="搜索 (Ctrl + k)" :hasSecondaryBtn="true" :hasPrimaryBtn="true"
         primaryText="开始搜索" secondaryText="关闭窗口" :hasClickPrimaryEvent="true" :hasClickSecondaryEvent="true"
         @clickPrimaryEvent="startSearching" @clickSecondaryEvent="exitSearching">
@@ -440,7 +391,7 @@ body.cp-theme-dark.cp-dialog-show #cp-nav-container {
 }
 
 #cp-theme-btn {
-    margin-left: 0.25rem;
+    margin-left: 0;
 }
 
 @media (min-width: $cp-col-tablat) {
@@ -455,6 +406,7 @@ body.cp-theme-dark.cp-dialog-show #cp-nav-container {
 
 #cp-head-right {
     display: flex;
+    justify-content: flex-end;
     position: relative;
     right: 0.5rem;
 }
@@ -494,31 +446,6 @@ body.cp-theme-dark.cp-dialog-show #cp-nav-container {
 #cp-github-btn {
     color: inherit;
     text-decoration: none;
-}
-
-/* 新通知的图标 */
-#cp-notification-btn {
-    position: relative;
-}
-
-#cp-notification-new {
-    display: none;
-    width: 1rem;
-    height: 1rem;
-    font-size: 1rem;
-    line-height: 1;
-    position: absolute;
-    top: 0.375rem;
-    right: 0.5rem;
-    border-radius: 50%;
-    color: rgb(255, 255, 255);
-    background-color: rgb(220, 60, 60);
-    z-index: 2000;
-}
-
-.cp-theme-dark #cp-notification-new {
-    color: rgb(0, 0, 0);
-    background-color: rgb(255, 218, 185);
 }
 
 /* 搜索的弹窗 */
@@ -587,6 +514,12 @@ body.cp-theme-dark.cp-dialog-show #cp-nav-container {
 
 /* 小屏（手机）：标题换成短名，图标与字号缩小，保证页头一行放得下 */
 @media (max-width: 767.98px) {
+    #cp-nav-header {
+        margin-left: 0;
+        padding-left: 0.25rem;
+        padding-right: 0.25rem;
+    }
+
     #cp-site-name .cp-site-name-full {
         display: none;
     }
@@ -601,22 +534,25 @@ body.cp-theme-dark.cp-dialog-show #cp-nav-container {
     }
 
     .cp-nav-icon {
-        width: 2.25rem;
-        height: 2.25rem;
+        width: clamp(1.75rem, 8.5vw, 2.75rem);
+        height: clamp(1.75rem, 8.5vw, 2.75rem);
     }
 
     .cp-nav-icon svg {
-        width: 1.125rem;
-        height: 1.125rem;
+        width: 55%;
+        height: 55%;
     }
 
     #cp-site-menu-btn,
     #cp-toc-btn {
-        width: 2.25rem;
+        width: clamp(1.75rem, 8.5vw, 2.75rem);
     }
 
-    #cp-theme-btn {
-        margin-left: 0.125rem;
+    /* 小屏下右侧图标区占满剩余宽度，四个图标（主题/GitHub/搜索/目录）等分排列，不堆叠 */
+    #cp-head-right {
+        flex: 1;
+        justify-content: space-evenly;
+        right: 0;
     }
 }
 </style>
