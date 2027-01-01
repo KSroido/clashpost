@@ -81,6 +81,17 @@ def log(*args):
     print(*args, flush=True)
 
 
+def set_github_output(**values):
+    """写入 $GITHUB_OUTPUT，供 workflow 里的 job outputs / if 条件使用。"""
+    path = os.environ.get("GITHUB_OUTPUT")
+    if not path:
+        return
+    with open(path, "a", encoding="utf-8") as f:
+        for key, value in values.items():
+            f.write(f"{key}={value}\n")
+    log(f"[output] {values}")
+
+
 def b64url_decode(s):
     s = s.replace("-", "+").replace("_", "/")
     s += "=" * (-len(s) % 4)
@@ -237,7 +248,39 @@ def fetch_latest_from_apkpure():
     raise RuntimeError("api response 里没有找到 /b/APK/ 下载链接")
 
 
-def main():
+def do_check():
+    """只检查 APKPure 上的最新版本与 R2 里 latest.json 的版本，输出 need_update 供 workflow 分支（不下载）。"""
+    latest = fetch_latest_from_apkpure()
+    log(f"[latest] version={latest['version']} file={latest['fileName']!r} "
+        f"size={latest['size']} vc={latest['versionCode']}")
+
+    raw_meta = s3_get_bytes(META_KEY)
+    prev = json.loads(raw_meta) if raw_meta else None
+    prev_version = (prev or {}).get("version")
+    log(f"[stored] version={prev_version}")
+
+    if FORCE:
+        need_update, reason = True, "force=true"
+    elif not prev_version:
+        need_update, reason = True, "R2 里还没有 download/latest.json"
+    elif cmp_version(latest["version"], prev_version) > 0:
+        need_update, reason = True, f"服务器版本 {latest['version']} 新于已存版本 {prev_version}"
+    else:
+        need_update, reason = False, f"服务器版本 {latest['version']} 不新于已存版本 {prev_version}"
+
+    log(f"[check] need_update={str(need_update).lower()}（{reason}）")
+    set_github_output(
+        need_update=str(need_update).lower(),
+        version=latest["version"],
+        previous_version=prev_version or "",
+        file_name=re.sub(r"\s+", "_", latest["fileName"]).strip(),
+        size=latest["size"] or "",
+        version_code=latest["versionCode"] or "",
+    )
+    return 0
+
+
+def do_update():
     log(f"FORCE={FORCE}")
     latest = fetch_latest_from_apkpure()
     log(f"[latest] version={latest['version']} file={latest['fileName']!r} "
@@ -309,4 +352,10 @@ def main():
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    mode = (sys.argv[1] if len(sys.argv) > 1 else "update").strip().lower()
+    if mode == "check":
+        sys.exit(do_check())
+    if mode == "update":
+        sys.exit(do_update())
+    log(f"未知模式: {mode!r}（可用: check / update）")
+    sys.exit(2)

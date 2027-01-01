@@ -1,11 +1,15 @@
 name: apk-updater
 
-# 每天抓一次 APKPure 的部落冲突安装包，版本号比 R2 里记录的新就下载并替换，
+# 每 12 小时抓一次 APKPure 的部落冲突安装包，版本号比 R2 里记录的新就下载并替换，
 # 桶内只保留最新一个安装包（download/<fileName> + download/latest.json）。
 # 说明：schedule 只在默认分支（main）上生效；workflow_dispatch 可在任意分支手动触发。
+#
+# 任务图：
+#   check_latest ──(已是最新)──▶ already_updated ──▶ cleanup
+#        └────────(有新版本)──▶ need_to_update ────▶ cleanup
 on:
   schedule:
-    - cron: "0 5 * * *"   # UTC 05:00 = 北京时间 13:00
+    - cron: "0 5,17 * * *"   # UTC 05:00 / 17:00 = 北京时间 13:00 / 次日 01:00（每 12 小时）
   workflow_dispatch:
     inputs:
       force:
@@ -21,7 +25,46 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  update:
+  # 1. 检查 APKPure 最新版本号与 R2 里 latest.json 的版本，决定走哪个分支
+  check_latest:
+    name: check latest
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      need_update: ${{ steps.check.outputs.need_update }}
+      version: ${{ steps.check.outputs.version }}
+      previous_version: ${{ steps.check.outputs.previous_version }}
+      file_name: ${{ steps.check.outputs.file_name }}
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: 安装 boto3
+        run: python3 -m pip install --quiet --break-system-packages boto3
+
+      - name: 检查最新版本
+        id: check
+        env:
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID || '38664fd33642526326448aca6fc91ce9' }}
+          FORCE: ${{ inputs.force }}
+        run: python3 .github/scripts/update_apk.py check
+
+  # 2a. 版本号不新于已存版本：什么都不做
+  already_updated:
+    name: already updated
+    needs: check_latest
+    if: needs.check_latest.outputs.need_update != 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - name: 已是最新版本
+        run: echo "服务器版本 ${{ needs.check_latest.outputs.version }} 不新于已存版本 ${{ needs.check_latest.outputs.previous_version }}，无需更新"
+
+  # 2b. 有新版本：下载 → 校验 → 上传 R2 → 删旧包 → 写 latest.json → 改 docs/apk.md 提交到 main
+  need_to_update:
+    name: need to update
+    needs: check_latest
+    if: needs.check_latest.outputs.need_update == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -30,11 +73,21 @@ jobs:
       - name: 安装 boto3
         run: python3 -m pip install --quiet --break-system-packages boto3
 
-      - name: 抓取并更新 R2 里的安装包
+      - name: 下载并更新 R2 里的安装包
         env:
           # R2 的 S3 兼容接口凭据（Access Key ID / Secret Access Key），只对 clashpost-static 有 Object Read & Write
           R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
           R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
           CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID || '38664fd33642526326448aca6fc91ce9' }}
           FORCE: ${{ inputs.force }}
-        run: python3 .github/scripts/update_apk.py
+        run: python3 .github/scripts/update_apk.py update
+
+  # 3. 收尾（两条分支汇聚）
+  cleanup:
+    name: clean up
+    needs: [need_to_update, already_updated]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - name: 收尾
+        run: echo "apk-updater 结束（need to update=${{ needs.need_to_update.result }}，already updated=${{ needs.already_updated.result }}）"
