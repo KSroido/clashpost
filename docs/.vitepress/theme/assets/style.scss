@@ -59,6 +59,13 @@ html {
     scroll-behavior: smooth;
 }
 
+/* 小屏（手机）：整体字号缩小一档，缓解正文/侧栏/目录字体过大的问题 */
+@media (max-width: 767.98px) {
+    html {
+        font-size: 14px;
+    }
+}
+
 /* 删除 div 获取焦点时的边框，这个边框实在是太难看了 */
 :focus {
     outline: none;
