@@ -51,7 +51,7 @@ npm run docs:dev
 
 如遇紧急或严重问题（包括但不限于版权投诉 DMCA、涉恐内容及信息安全漏洞等），请发送邮件至：ksroido#linux.com。
 
-In case of urgent and serious issues (including but not limited to DMCA, terrorism-related content, information security, etc.), please report to email: ksroido#linux.com.
+In case of urgent and serious issues (including but not limited to DMCA, terrorism-related content or information security, etc.), please report to email: ksroido#linux.com.
 
 
 ## TODO
