@@ -14,7 +14,7 @@ on:
         default: false
 
 permissions:
-  contents: read
+  contents: write   # 更新版本后需要把 docs/apk.md 的兜底默认值提交并推回 main（GITHUB_TOKEN 推送）
 
 concurrency:
   group: apk-updater

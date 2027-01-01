@@ -136,6 +136,69 @@ def s3_delete(key):
     s3.delete_object(Bucket=BUCKET, Key=key)
 
 
+def format_size(n):
+    """和 docs/apk.md 页面里的 formatFileSize 保持同一格式。"""
+    if not n:
+        return None
+    if n >= 1024 ** 3:
+        return f"{n / 1024 ** 3:.2f} GB"
+    return f"{n / 1024 ** 2:.1f} MB"
+
+
+DOC_PATH = "docs/apk.md"
+
+
+def update_doc_defaults(meta):
+    """把 docs/apk.md 里页面兜底的 4 个默认值改成刚写入 R2 的版本信息。
+    返回是否真的改了文件。"""
+    if not os.path.exists(DOC_PATH):
+        log(f"[docs] {DOC_PATH} 不存在，跳过")
+        return False
+    text = open(DOC_PATH, encoding="utf-8").read()
+    replacements = {
+        "apkVersion": meta["version"],
+        "apkUploadDate": meta["uploadDate"],
+        "apkFileSize": format_size(meta["size"]),
+        "apkFileName": meta["fileName"],
+    }
+    new = text
+    for var, value in replacements.items():
+        if not value:
+            continue
+        pattern = r'(const ' + var + r' = ref\(")[^"]*("\);)'
+        new, n = re.subn(pattern, lambda m, v=value: m.group(1) + v + m.group(2), new, count=1)
+        if n != 1:
+            log(f"[docs] 没找到 {var} 的定义，跳过该项")
+    if new == text:
+        log("[docs] docs/apk.md 默认值已是最新，无需修改")
+        return False
+    with open(DOC_PATH, "w", encoding="utf-8", newline="\n") as f:
+        f.write(new)
+    log(f"[docs] 已更新 {DOC_PATH} 默认值: {replacements}")
+    return True
+
+
+def commit_and_push_docs(meta):
+    """把 docs/apk.md 的改动提交并推到 main。只在 main 分支的 workflow 里执行。"""
+    branch = os.environ.get("GITHUB_REF_NAME", "")
+    if branch != "main":
+        log(f"[git] 当前分支是 {branch!r}（不是 main），跳过提交/推送")
+        return
+    msg = f"apk: 更新页面兜底版本信息至 {meta['version']}（由 apk-updater 自动提交）"
+    for cmd in (
+        ["git", "config", "user.name", "github-actions[bot]"],
+        ["git", "config", "user.email", "41898282+github-actions[bot]@users.noreply.github.com"],
+        ["git", "add", DOC_PATH],
+        ["git", "commit", "-m", msg],
+        ["git", "push", "origin", "HEAD:main"],
+    ):
+        r = subprocess.run(cmd, capture_output=True, text=True)
+        if r.returncode != 0:
+            raise RuntimeError(f"命令失败 {cmd[:2]}: {r.stderr[:500]}")
+        log(f"[git] {' '.join(cmd[:2])} ok")
+    log(f"[git] 已提交并推送到 main: {msg}")
+
+
 def fetch_latest_from_apkpure():
     req = urllib.request.Request(API_URL, headers=API_HEADERS)
     with urllib.request.urlopen(req, timeout=120) as resp:
@@ -236,6 +299,11 @@ def main():
     s3_put_bytes(META_KEY, (json.dumps(meta, indent=2, ensure_ascii=False) + "\n").encode(),
                  "application/json; charset=utf-8")
     log(f"[meta] {META_KEY}: {json.dumps(meta, ensure_ascii=False)}")
+
+    # 同步仓库里 apk 页面的兜底默认值到 docs/apk.md，并在 main 上提交/推送（触发 Pages 重新部署）
+    if update_doc_defaults(meta):
+        commit_and_push_docs(meta)
+
     log("DONE")
     return 0
 
